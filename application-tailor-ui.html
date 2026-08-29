@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application tailor — UI prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#161A18; --bg:#F2F4F1; --surface:#FFFFFF; --surface-sunk:#F7F8F6;
+  --line:#DEE2DB; --line-strong:#C6CCC2; --muted:#6A716A; --faint:#9AA098;
+  --pine:#1F4D3F; --pine-tint:#E5EDE8; --pine-line:#B9CFC5;
+  --amber:#8A5A12; --amber-tint:#F6EEE0; --amber-line:#E0CBA5;
+  --crimson:#8C2F2F; --crimson-tint:#F7E9E7;
+  --r:7px; --rl:12px;
+  --sans:'Inter Tight',system-ui,sans-serif;
+  --serif:'Newsreader',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.num{font-family:var(--serif);font-weight:400;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.shell{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+
+/* ---------- rail ---------- */
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:baseline;gap:8px;padding:0 8px}
+.brand b{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:-.01em}
+.brand span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r);color:var(--muted);text-align:left;font-size:13.5px;transition:background .12s,color .12s}
+.nav button:hover{background:var(--surface-sunk);color:var(--ink)}
+.nav button[aria-current="true"]{background:var(--pine-tint);color:var(--pine);font-weight:500}
+.nav .step{font-family:var(--mono);font-size:10.5px;width:15px;flex-shrink:0;opacity:.75}
+.railfoot{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);line-height:1.55}
+
+/* ---------- main ---------- */
+.main{padding:34px 40px 60px;max-width:1180px}
+.head{margin-bottom:26px}
+.eyebrow{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+h1{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:-.015em;line-height:1.2}
+.sub{color:var(--muted);margin-top:7px;max-width:60ch}
+.cols{display:grid;grid-template-columns:1fr 292px;gap:26px;align-items:start}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);padding:20px 22px;margin-bottom:14px}
+.card h2{font-size:15px;font-weight:600;letter-spacing:-.005em;margin-bottom:3px}
+.card .hint{font-size:13px;color:var(--muted);margin-bottom:15px}
+.cardhead{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.tick{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-family:var(--mono);flex-shrink:0;background:var(--surface-sunk);color:var(--muted);border:1px solid var(--line)}
+.tick.done{background:var(--pine);color:#fff;border-color:var(--pine)}
+
+label.f{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
+input.t,textarea.t{width:100%;background:var(--surface-sunk);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:13.5px}
+input.t:focus,textarea.t:focus{background:var(--surface);border-color:var(--line-strong)}
+textarea.t{min-height:150px;resize:vertical;line-height:1.65}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+.seg{display:flex;gap:7px}
+.seg button{flex:1;padding:9px;border:1px solid var(--line);border-radius:var(--r);font-size:13px;color:var(--muted);background:var(--surface-sunk)}
+.seg button[aria-pressed="true"]{border-color:var(--pine);background:var(--pine-tint);color:var(--pine);font-weight:500}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:var(--r);border:1px solid var(--line-strong);background:var(--surface);font-size:13.5px;transition:background .12s,border-color .12s}
+.btn:hover{background:var(--surface-sunk);border-color:var(--muted)}
+.btn.p{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.p:hover{background:#183D32}
+.btn.g{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+
+.drop{border:1px dashed var(--line-strong);border-radius:var(--rl);padding:26px;text-align:center;background:var(--surface-sunk)}
+.file{display:flex;align-items:center;gap:13px;padding:13px 15px;border-radius:var(--r);background:var(--surface-sunk);border:1px solid var(--line)}
+.file .ic{width:34px;height:34px;border-radius:var(--r);background:var(--pine-tint);color:var(--pine);display:grid;place-items:center;font-family:var(--mono);font-size:10px;font-weight:500;flex-shrink:0}
+.fname{font-size:13.5px;font-weight:500}
+.fmeta{font-size:12px;color:var(--faint)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid;letter-spacing:.01em}
+.pill.ok{background:var(--pine-tint);border-color:var(--pine-line);color:var(--pine)}
+.pill.warn{background:var(--amber-tint);border-color:var(--amber-line);color:var(--amber)}
+.pill.n{background:var(--surface-sunk);border-color:var(--line);color:var(--muted)}
+.pill.stop{background:var(--crimson-tint);border-color:#E4C6C2;color:var(--crimson)}
+
+/* ---------- ledger (signature) ---------- */
+.ledger{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);padding:20px;position:sticky;top:24px}
+.ltop{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.lscore{font-family:var(--serif);font-size:46px;line-height:.9;letter-spacing:-.02em}
+.lscore small{font-size:15px;color:var(--faint);letter-spacing:0}
+.ldelta{font-size:12px;color:var(--pine);font-weight:500;text-align:right;line-height:1.4}
+.dim{margin-bottom:13px}
+.dimtop{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:5px}
+.dimtop span:first-child{color:var(--muted)}
+.dimtop b{font-family:var(--mono);font-size:11px;font-weight:500}
+.track{height:5px;background:var(--surface-sunk);border-radius:3px;overflow:hidden;position:relative}
+.fill{height:100%;background:var(--pine);border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.fill.low{background:var(--amber)}
+.ghost{position:absolute;top:0;height:100%;background:var(--pine-line);border-radius:3px;transition:width .5s}
+.lnote{margin-top:15px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.55}
+
+/* ---------- gaps ---------- */
+.gap{border:1px solid var(--line);border-radius:var(--rl);padding:17px 19px;margin-bottom:11px;background:var(--surface)}
+.gap.res{border-color:var(--pine-line);background:var(--pine-tint)}
+.gap.blocked{background:var(--surface-sunk)}
+.gaptop{display:flex;gap:11px;margin-bottom:11px}
+.gapmark{font-family:var(--mono);font-size:11px;color:var(--faint);padding-top:2px;flex-shrink:0}
+.gapt{font-size:14px;font-weight:600;margin-bottom:3px}
+.gapq{font-size:13px;color:var(--muted);line-height:1.6}
+.ans{background:var(--surface);border:1px solid var(--pine-line);border-radius:var(--r);padding:11px 13px;font-size:13px;line-height:1.6}
+
+/* ---------- letter ---------- */
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);padding:34px 40px;font-size:13.5px;line-height:1.75;color:#2A2F2C}
+.doc h3{font-family:var(--serif);font-size:20px;font-weight:500;letter-spacing:.04em;text-align:center;margin-bottom:5px}
+.doc .lh{text-align:center;font-size:11.5px;color:var(--faint);padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.doc p{margin-bottom:13px}
+.wc{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+/* ---------- history ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);padding:15px 17px}
+.stat .k{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.stat .v{font-family:var(--serif);font-size:29px;line-height:1}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);overflow:hidden}
+th{text-align:left;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);font-weight:500;padding:11px 16px;border-bottom:1px solid var(--line);background:var(--surface-sunk)}
+td{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.r:hover td{background:var(--surface-sunk)}
+.co{font-weight:500}
+.role{font-size:12px;color:var(--faint)}
+td.sc{font-family:var(--serif);font-size:19px;text-align:right}
+.ins{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--pine);border-radius:0 var(--rl) var(--rl) 0;padding:16px 19px;display:flex;gap:12px}
+.ins .lab{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--pine);font-weight:500;margin-bottom:4px}
+
+.screen{display:none}
+.screen.on{display:block}
+@media(max-width:960px){.shell{grid-template-columns:1fr}.rail{flex-direction:row;align-items:center;gap:14px;overflow-x:auto;padding:12px 14px}.railfoot{display:none}.nav{flex-direction:row}.cols{grid-template-columns:1fr}.ledger{position:static}.main{padding:22px 18px 50px}.stats{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><b>Tailor</b><span>v0.1</span></div>
+  <nav class="nav" id="nav">
+    <button data-s="setup" aria-current="true"><span class="step">01</span>New application</button>
+    <button data-s="review"><span class="step">02</span>Review CV</button>
+    <button data-s="gaps"><span class="step">03</span>Close gaps</button>
+    <button data-s="letter"><span class="step">04</span>Cover letter</button>
+    <button data-s="history"><span class="step">—</span>History</button>
+  </nav>
+  <div class="railfoot">Claude · key connected<br>Nothing is submitted for you.</div>
+</aside>
+
+<main class="main">
+
+<!-- ============ SETUP ============ -->
+<section class="screen on" id="s-setup">
+  <div class="head">
+    <div class="eyebrow">Step one</div>
+    <h1>Start an application</h1>
+    <p class="sub">Your master CV is read once and reused. Paste the job description you're targeting and it gets analysed against what you already have.</p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <div class="cardhead"><span class="tick done">✓</span><div><h2>Master CV</h2></div></div>
+        <div class="file">
+          <div class="ic">PDF</div>
+          <div style="flex:1;min-width:0">
+            <div class="fname">KazeemBelloCV.pdf</div>
+            <div class="fmeta">Parsed 27 Aug · 3 roles · 4 projects · 2 degrees</div>
+          </div>
+          <button class="btn">Replace</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><span class="tick">2</span><div><h2>Job description</h2></div></div>
+        <p class="hint">Paste the full posting. Requirements buried in the middle matter as much as the headline ones.</p>
+        <textarea class="t" placeholder="Paste the job description here">Junior Data Scientist — London
+
+Fospha is dedicated to building the world's most powerful measurement solution for online retail…</textarea>
+        <div class="btns" style="margin-top:14px">
+          <button class="btn p" onclick="go('review')">Analyse and adapt</button>
+          <button class="btn">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="ltop"><div><div class="eyebrow" style="margin-bottom:8px">Model</div></div></div>
+      <label class="f">Provider</label>
+      <div class="seg" style="margin-bottom:16px">
+        <button aria-pressed="true" onclick="pick(this)">Claude</button>
+        <button aria-pressed="false" onclick="pick(this)">ChatGPT</button>
+      </div>
+      <label class="f">API key</label>
+      <input class="t mono" style="font-size:12.5px" value="sk-ant-••••••••••4f2c">
+      <div class="lnote">Your key is held for this session only and is never written to disk.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section class="screen" id="s-review">
+  <div class="head">
+    <div class="eyebrow">Step two · Fospha, Junior Data Scientist</div>
+    <h1>Adapted CV</h1>
+    <p class="sub">Reordered and reframed against this posting. Nothing here was invented — every line traces to your master CV.</p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>What changed</h2>
+        <p class="hint">Five edits, each tied to something the posting asks for.</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:11px"><span class="gapmark">01</span><div><b style="font-weight:500">AI adoption promoted to lead bullet.</b> <span style="color:var(--muted)">Their framework ranks AI fluency first.</span></div></div>
+          <div style="display:flex;gap:11px"><span class="gapmark">02</span><div><b style="font-weight:500">"2000%" rewritten as "20×".</b> <span style="color:var(--muted)">An inflated-looking figure invites doubt at a detail-focused employer.</span></div></div>
+          <div style="display:flex;gap:11px"><span class="gapmark">03</span><div><b style="font-weight:500">LangReflect reframed.</b> <span style="color:var(--muted)">Evidence of catching a wrong number unprompted.</span></div></div>
+          <div style="display:flex;gap:11px"><span class="gapmark">04</span><div><b style="font-weight:500">Infrastructure project cut to one line.</b> <span style="color:var(--muted)">DevOps, not data science.</span></div></div>
+          <div style="display:flex;gap:11px"><span class="gapmark">05</span><div><b style="font-weight:500">Duplicate skill entry removed.</b> <span style="color:var(--muted)">Small, but this employer screens on detail.</span></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Open flags</h2>
+        <p class="hint">Resolve these before you send. Two can be closed on paper.</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <span class="pill warn">SQL evidence thin</span>
+          <span class="pill warn">No debugging evidence</span>
+          <span class="pill warn">Location field empty</span>
+          <span class="pill stop">No domain match</span>
+        </div>
+        <div class="btns" style="margin-top:16px">
+          <button class="btn p" onclick="go('gaps')">Close gaps</button>
+          <button class="btn">Download .docx</button>
+          <button class="btn">Download .pdf</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="ltop">
+        <div><div class="eyebrow" style="margin-bottom:6px">Match</div><div class="lscore" id="score">74<small>/100</small></div></div>
+        <div class="ldelta" id="delta" style="visibility:hidden">+7 projected</div>
+      </div>
+      <div id="dims"></div>
+      <div class="lnote">Scored against the six things this employer screens on. Bars move as you close gaps.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAPS ============ -->
+<section class="screen" id="s-gaps">
+  <div class="head">
+    <div class="eyebrow">Step three</div>
+    <h1>Close the gaps</h1>
+    <p class="sub">Answers are saved to your master profile, so you'll only be asked once. If you don't have the experience, say so — nothing gets written that you can't defend.</p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="gap res">
+        <div class="gaptop"><span class="gapmark">01</span>
+          <div><div class="gapt">SQL is listed but never demonstrated</div>
+          <div class="gapq">The posting asks for strong Python and SQL. Do you have SQL work that isn't on your CV?</div></div>
+        </div>
+        <div class="ans">Used SSIS at Lifestalia to build data flows with conditional splits, lookups and configured error handling.</div>
+        <div style="margin-top:11px;display:flex;gap:8px;align-items:center">
+          <span class="pill ok">Answered</span><span style="font-size:12px;color:var(--muted)">Strengthens two bullets · Skills +3</span>
+        </div>
+      </div>
+
+      <div class="gap" id="g2">
+        <div class="gaptop"><span class="gapmark">02</span>
+          <div><div class="gapt">No evidence of debugging unfamiliar code</div>
+          <div class="gapq">Have you picked up a codebase you didn't write and fixed something in it? An inherited pipeline or an open-source contribution counts.</div></div>
+        </div>
+        <textarea class="t" style="min-height:76px" placeholder="Type your answer, or skip"></textarea>
+        <div class="btns" style="margin-top:11px">
+          <button class="btn p" onclick="resolve()">Add to CV</button>
+          <button class="btn" onclick="resolve()">Skip for now</button>
+          <button class="btn" onclick="resolve()">No experience here</button>
+        </div>
+      </div>
+
+      <div class="gap blocked">
+        <div class="gaptop"><span class="gapmark">03</span>
+          <div><div class="gapt">No marketing or ecommerce data experience</div>
+          <div class="gapq">This one can't be closed on paper. Carried forward as an interview note rather than written into the CV.</div></div>
+        </div>
+        <span class="pill n">Interview note</span>
+      </div>
+
+      <div class="btns" style="margin-top:18px">
+        <button class="btn p" onclick="go('letter')">Rebuild CV and continue</button>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="ltop">
+        <div><div class="eyebrow" style="margin-bottom:6px">Match</div><div class="lscore" id="score2">74<small>/100</small></div></div>
+        <div class="ldelta" id="delta2">+7 available</div>
+      </div>
+      <div id="dims2"></div>
+      <div class="lnote">The pale segment shows what's still recoverable from unanswered questions.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LETTER ============ -->
+<section class="screen" id="s-letter">
+  <div class="head">
+    <div class="eyebrow">Step four</div>
+    <h1>Cover letter</h1>
+    <p class="sub">Built from the adapted CV and the same posting. Edit anything before you download — it's your voice that has to survive the interview.</p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="doc">
+        <h3>Kazeem Enitan Bello</h3>
+        <div class="lh">London · +44 7867 266768 · bel.kazeem@gmail.com</div>
+        <p>Dear Hiring Manager,</p>
+        <p>I am not a data scientist whose work ends in a Jupyter notebook. I deliver the full lifecycle, from data preparation, validation and transformation through to model building, evaluation and deployment, and I write the production backend the models run on.</p>
+        <p>Beyond modelling, I build backend services and RESTful APIs in Python using FastAPI, keeping training and serving deliberately separate so neither breaks the other…</p>
+        <p style="color:var(--faint)">…</p>
+        <p>Yours sincerely,<br>Kazeem Enitan Bello</p>
+      </div>
+      <div class="wc">
+        <span>428 words · within the 450 limit</span>
+        <span class="pill ok">No unsupported claims</span>
+      </div>
+      <div class="btns" style="margin-top:16px">
+        <button class="btn p">Download .docx</button>
+        <button class="btn">Download .pdf</button>
+        <button class="btn">Regenerate</button>
+        <button class="btn" onclick="go('history')">Save to history</button>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="eyebrow" style="margin-bottom:12px">Before you send</div>
+      <div style="display:flex;flex-direction:column;gap:11px;font-size:13px">
+        <div style="display:flex;gap:9px"><span class="pill ok" style="flex-shrink:0">✓</span><span>Every claim traces to your CV</span></div>
+        <div style="display:flex;gap:9px"><span class="pill ok" style="flex-shrink:0">✓</span><span>Under the word limit</span></div>
+        <div style="display:flex;gap:9px"><span class="pill warn" style="flex-shrink:0">!</span><span>Address the letter to a named person if you can find one</span></div>
+        <div style="display:flex;gap:9px"><span class="pill warn" style="flex-shrink:0">!</span><span>You'll be asked about SSIS — be ready to place it</span></div>
+      </div>
+      <div class="lnote">Nothing is sent on your behalf. Downloads are yours to submit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="screen" id="s-history">
+  <div class="head">
+    <div class="eyebrow">All applications</div>
+    <h1>History</h1>
+    <p class="sub">One master CV, seven tailored versions. Scores are comparable because every application is graded on the same six dimensions.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Applications</div><div class="v">7</div></div>
+    <div class="stat"><div class="k">Average score</div><div class="v">73</div></div>
+    <div class="stat"><div class="k">Responses</div><div class="v">2</div></div>
+    <div class="stat"><div class="k">Interviews</div><div class="v">1</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Employer</th><th>Status</th><th>Documents</th><th style="text-align:right">Score</th></tr></thead>
+    <tbody>
+      <tr class="r"><td><div class="co">Fospha</div><div class="role">Junior Data Scientist · 27 Aug</div></td><td><span class="pill n">Draft</span></td><td><button class="btn" style="padding:5px 11px;font-size:12.5px">CV</button> <button class="btn" style="padding:5px 11px;font-size:12.5px">Letter</button></td><td class="sc">74</td></tr>
+      <tr class="r"><td><div class="co">Unbox Commerce</div><div class="role">Junior ML Engineer · 21 Aug</div></td><td><span class="pill ok">Interview</span></td><td><button class="btn" style="padding:5px 11px;font-size:12.5px">CV</button> <button class="btn" style="padding:5px 11px;font-size:12.5px">Letter</button></td><td class="sc">72</td></tr>
+      <tr class="r"><td><div class="co">Intebloc</div><div class="role">Data Scientist KTP · 14 Aug</div></td><td><span class="pill n">Submitted</span></td><td><button class="btn" style="padding:5px 11px;font-size:12.5px">CV</button> <button class="btn" style="padding:5px 11px;font-size:12.5px">Letter</button></td><td class="sc">68</td></tr>
+      <tr class="r"><td><div class="co">Unisurge</div><div class="role">AI Data Scientist · 2 Aug</div></td><td><span class="pill stop">Closed</span></td><td><button class="btn" style="padding:5px 11px;font-size:12.5px">CV</button> <button class="btn" style="padding:5px 11px;font-size:12.5px">Letter</button></td><td class="sc">70</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ins">
+    <div>
+      <div class="lab">Pattern across seven applications</div>
+      <div>Domain alignment is your lowest dimension every time, averaging 8/15. Individual scores can't tell you that — it's the one weakness worth a month rather than an afternoon.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+var DIMS=[
+ {n:'Experience',s:15,m:20,g:0},
+ {n:'Skills',s:15,m:20,g:3},
+ {n:'Domain',s:7,m:15,g:0},
+ {n:'Behavioural',s:13,m:15,g:0},
+ {n:'Evidence',s:12,m:15,g:2},
+ {n:'Keywords',s:12,m:15,g:2}
+];
+function paint(id,showGhost){
+  var el=document.getElementById(id); if(!el) return;
+  el.innerHTML=DIMS.map(function(d){
+    var p=d.s/d.m*100, gp=showGhost?(d.s+d.g)/d.m*100:p;
+    var low=p<60?' low':'';
+    return '<div class="dim"><div class="dimtop"><span>'+d.n+'</span><b>'+d.s+'/'+d.m+'</b></div>'+
+      '<div class="track"><div class="ghost" style="width:'+gp+'%"></div><div class="fill'+low+'" style="width:'+p+'%"></div></div></div>';
+  }).join('');
+}
+paint('dims',false); paint('dims2',true);
+
+function go(s){
+  document.querySelectorAll('.screen').forEach(function(x){x.classList.remove('on')});
+  document.getElementById('s-'+s).classList.add('on');
+  document.querySelectorAll('#nav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.s===s?'true':'false')});
+  window.scrollTo(0,0);
+}
+document.getElementById('nav').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(b) go(b.dataset.s);
+});
+function pick(b){
+  b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+  b.setAttribute('aria-pressed','true');
+}
+function resolve(){
+  DIMS[0].s=17; DIMS[4].s=14; DIMS[5].s=13;
+  DIMS.forEach(function(d){d.g=0});
+  paint('dims2',false);
+  var t=DIMS.reduce(function(a,d){return a+d.s},0);
+  document.getElementById('score2').innerHTML=t+'<small>/100</small>';
+  document.getElementById('score').innerHTML=t+'<small>/100</small>';
+  document.getElementById('delta2').textContent='+'+(t-74)+' gained';
+  var g=document.getElementById('g2');
+  g.classList.add('res');
+  g.querySelector('textarea').remove();
+  g.querySelector('.btns').innerHTML='<span class="pill ok">Answered</span>';
+  paint('dims',false);
+}
+</script>
+</body>
+</html>

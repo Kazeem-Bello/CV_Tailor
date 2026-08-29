@@ -1,0 +1,25 @@
+fastapi[all]
+uvicorn
+SQLAlchemy
+asyncpg
+greenlet
+alembic
+psycopg2-binary
+pydantic-settings
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt==4.0.1
+redis
+
+# LLM / tailoring pipeline
+langchain
+langchain-core
+langchain-anthropic
+langchain-openai
+
+# document parsing + generation
+pdfplumber
+python-docx
+weasyprint
+jinja2
+httpx
